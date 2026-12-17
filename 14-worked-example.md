@@ -24,12 +24,12 @@ An analyst pastes a citation-only lead: group “Blue Heron” listed “Example
 
 ## 2. What intake does
 
-| Artifact | Lead | Investigation |
+| Artifact | Lead | Coding |
 |---|---|---|
-| P | `official_primary`, state `queued` | Yes, once the harness exists. In Phase 1 a deterministic or human coding is allowed. |
-| R | `deferred` as syndication of P | No model call |
-| L | `attacker_claim`, analyst queue, not public | Optional later. It must not be merged into existence automatically. |
-| P2 | new lead, fingerprint links to the incident created from P | Reinvestigation |
+| P | `official_primary`, state `queued` | A human codes it, or a parser codes it if the notice were templated. This notice is prose, so a human codes it. |
+| R | `deferred` as syndication of P | No coding. |
+| L | `attacker_claim`, not public | Analyst-only. It must not be merged into existence automatically. |
+| P2 | new lead; fingerprint links to the incident created from P | A new coding on the linked incident. |
 
 Exact content hash of a second fetch of P does nothing.
 
@@ -74,7 +74,7 @@ Not created:
 
 ## 4. What the reprint does
 
-R joins P’s independence group. If the model, in shadow, extracts the same 12,000 figure from R, corroboration code sees one independence group and does **not** move status. The public source list shows the notice as primary and “1 reprint,” collapsed.
+R joins P’s independence group. A reprint does not corroborate. Corroboration code sees one independence group and does **not** move status, including for the 12,000 figure that appears in both texts because R quotes P. The public source list shows the notice as primary and “1 reprint,” collapsed.
 
 ## 5. What the leak-site paste does
 
@@ -137,27 +137,29 @@ New assertions supersede rather than update:
 - Deployment is refined, not contradicted: product `Northwind SSL-VPN 6400`, version `9.1.4`, relationship still `affected` unless the text supports more. It does not. Still no CVE. Still `exposure = unknown` unless we illicitly infer it.
 - New assertion polarity `denies` on `malware.used` for encryption malware, status verified **for that denial**, because the victim stated “no evidence of encryption malware.” That is not a proof that no malware existed. Template wording: “The victim reported it had no evidence of encryption malware.” The ransomware chart does not count this incident.
 
-`search_published` during the P2 investigation returns the existing incident id. Disposition `update_candidate`. Merge suggestion is easy (same org, same window) and a reviewer confirms. No second public slug.
+The dedup/soft-match code shows the reviewer the candidate incident id (same org, same window). Disposition is `update_candidate`. The reviewer confirms one slug. No second public slug.
 
 Aggregates rebuild. The lower-bound sum moves by +6400 relative to the old current figure. A revision marker exists for 2026-02-20.
 
-## 8. A bad extraction the linter must catch
+## 8. A bad coding the linter must catch
 
-The model proposes:
+Qualifier `exact` on “at least 12,000” fails. A coding that sets:
 
 ```text
 metric persons_affected qualifier exact value 12000
 ```
 
-because it dropped “at least.” Lint or the measurement-number check can be extended: if the quote contains “at least” and the qualifier is `exact`, fail the bundle. This fixture belongs in the gold set.
+fails, because the quote says “at least.” If the quote contains “at least” and the qualifier is `exact`, the bundle fails.
 
-The model proposes `CVE-2024-99999` because that CVE is common on Northwind appliances in its weights. The quote in P does not contain the CVE. Citation lint rejects the assertion. It may appear only as an uncertainty: “Notice does not name a CVE.” Uncertainties do not become public facts.
+A CVE not in the quote fails. A coding that asserts `CVE-2024-99999` fails, because that id is not a substring of P. Citation lint rejects the assertion. It may appear only as an uncertainty: “Notice does not name a CVE.” Uncertainties do not become public facts.
 
-The model proposes actor `Blue Heron` on the investigation of P, having seen it in `search_published` or in weights. P’s text does not name the group. Rejected. `search_published` in v1 does not even return analyst-only actor links. The published projection has no actor. The path is closed.
+An actor named Blue Heron on document P fails because P does not say it.
+
+These are unit fixtures for the linter, not a gold set for a model.
 
 ## 9. A later correlation fixture, still fictional
 
-A second fictional victim’s public vendor report contains SHA-256 `ab12…` labeled as a payload, and Example Municipal Water’s **later** public IR memo (not in the original notice) contains the same hash. The rule runner creates `shared_observable`, specificity `high`, status `proposed`, analyst-only.
+A second fictional victim’s public vendor report contains SHA-256 `ab12…` labeled as a payload, and Example Municipal Water’s **later** public IR memo (not in the original notice) contains the same hash. The rule runner, not a model, creates `shared_observable`, specificity `high`, status `proposed`, analyst-only.
 
 The card says the incidents share a payload hash. It does not say Blue Heron did both. A reviewer can support the hypothesis. v1 public pages stay silent. If someday the public panel is enabled, the template in doc 07 is the only wording.
 

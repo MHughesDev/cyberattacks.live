@@ -18,7 +18,7 @@ Every connector declares in code, reviewed like policy:
 | `pii_expectation` | `low`, `medium`, `high` |
 | `robots` | honor, or `licensed_exemption` with a note |
 
-Connectors do not call the model and do not write assertions.
+Connectors do not call a model and do not write assertions.
 
 Output of a successful poll: zero or more artifacts, each with fetch metadata, plus an intake message. Failure: a structured error on the connector health table. Three consecutive failures raise an alarm. The public site does not display “source X is down” in v1 (it leaks operational detail and confuses users); the analyst health board does.
 
@@ -68,7 +68,7 @@ Leak-site ingestion, if built, pulls **listings** (group, victim name as alleged
 
 ## 3. Licensed enrichment (internal)
 
-Not day one. Interface is specified so we do not block the schema.
+Not day one. The interface is specified so the schema is not blocked. No extractor calls these providers.
 
 | Provider class | Use | Storage |
 |---|---|---|
@@ -77,7 +77,7 @@ Not day one. Interface is specified so we do not block the schema.
 | Malware hash reputation | Label a hash already in a report | The label is reference data. It does not assert the hash was used in an incident that did not mention it |
 | Commercial CTI feeds | Leads | Treated as `researcher` or as contracted class, often `internal_only` republication |
 
-The harness does not call these. An enrichment workflow, `AttachContext`, runs on analyst request or on a rule after an incident is public, and writes analyst-only assertions. That keeps license violations and prompt-injection-via-scan-banners out of the extractor.
+`AttachContext` is an analyst-requested enrichment workflow. It is not a model tool. Connectors and parsers do not call it. It writes analyst-only assertions from licensed data. Those assertions are not public facts by themselves.
 
 ## 4. Normalization
 
@@ -107,11 +107,11 @@ Phase 1 includes a bounded backfill, not an infinite scrape.
 
 - Order: Tier A sources, most recent five years, then older if the source is stable.
 - Rate limits: polite by default, and slow enough that a backfill cannot starve the live pollers (separate queue).
-- Each backfill item is still a lead. There is no “bulk import straight into incidents” path. The harness or, for extremely templated portals, a **source-specific deterministic parser** may create the proposal.
+- Each backfill item is still a lead. There is no “bulk import straight into incidents” path.
 
-Deterministic parsers are encouraged for portals with stable fields (OCR spreadsheet rows, some AG CSV dumps). They emit the same bundle schema as the model, with `origin` recorded as `rule` on the investigation (`model_id = parser:{name}:{version}`). They still pass policy and queues. A parser bug then has a version, and replaying it is a migration, not a mystery.
+Deterministic parsers propose bundles for stable tables (OCR spreadsheet rows, some AG CSV dumps). Humans code prose. Both emit the same bundle schema. A parser records `origin = rule` with the parser name and version. A human coder records `origin = human`. Both still pass policy and queues. A parser bug then has a version, and replaying it is a migration, not a mystery.
 
-Use the model where the text is prose. Use parsers where the text is a table. Do not use the model to “read” a clean CSV.
+Use a parser where the text is a table. Use a human where the text is prose. Do not code a clean CSV as if it were prose.
 
 ## 7. Robots, terms, and identity
 
@@ -140,7 +140,7 @@ Adding a source is a pull request that includes:
 - a sample fixture (sanitized)
 - expected signal class
 - license judgment
-- whether a deterministic parser or the harness will propose bundles
+- whether a deterministic parser or a human coder will propose bundles
 - a note on personal data expected in the payload
 
 The registry in the database is updated from that PR on deploy. Analysts do not paste random RSS URLs into production without that review. They can paste a single URL as a manual lead; that does not create a standing connector.

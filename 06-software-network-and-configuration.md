@@ -135,7 +135,7 @@ Order:
 4. Weaknesses exploited vs mentioned
 5. Techniques
 6. Malware and observables, roles labeled
-7. What remains unknown (from the investigation’s `uncertainties`, edited by an analyst if needed)
+7. What remains unknown (from null fields and reviewer notes)
 
 The unknowns section is part of the product. Hiding it makes the rest look more complete than it is.
 
@@ -185,7 +185,7 @@ Using the 140 as the denominator would treat unknown as “MFA was fine.” That
 
 ## 11. Mapping from messy language
 
-A small, reviewed lexicon proposes mappings, and the model may use it only as a hint inside `lookup_product`. Examples of traps the lexicon must encode:
+A small, reviewed lexicon proposes mappings. The lexicon is data used by parsers and shown to human reviewers. Examples of traps the lexicon must encode:
 
 | Source says | Correct handling |
 |---|---|
@@ -198,7 +198,7 @@ A small, reviewed lexicon proposes mappings, and the model may use it only as a 
 | “millions of records” | qualifier `approximate` or qualitative, not `5000000` |
 | “encrypted the network” | `event.operation_status` possibly disrupted; do not create a product named Network |
 
-The lexicon is data. Adding a row is a review, because a bad synonym pollutes every future extraction.
+The lexicon is data. Adding a row is a review, because a bad synonym pollutes every future parse.
 
 ## 12. Supply chain
 

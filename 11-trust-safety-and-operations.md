@@ -2,7 +2,7 @@
 
 ## 1. Why this doc is operational, not a slogan
 
-The product names organizations in connection with security failures. A wrong row is a false statement about a breach. The architecture in docs 03–05 is the main control. This doc is the rest: harm, personal data, abuse of the system, and running it without becoming the next incident report.
+The architecture in docs 03–05 is the control, and 05 is now coding and citation (05-coding-and-citation.md). The product names organizations in connection with security failures. A wrong row is a false statement about a breach. This doc is the rest: harm, personal data, abuse of the system, and running it without becoming the next incident report.
 
 ## 2. Publication harm controls
 
@@ -14,7 +14,7 @@ The product names organizations in connection with security failures. A wrong ro
 | Stale number | Supersession chain visible. |
 | Attribution smear | No public platform assessments in v1. Source claims quoted as claims. |
 | Tiny-number leaderboard | No rankings below the small-count cutoff (doc 08). |
-| Model prose adds a victim or a product | Noun lint against the accepted assertion set. Fail the render, do not “best effort” the sentence. |
+| A template adds a victim or a product that is not in the accepted assertions | Noun lint fails the render. Do not “best effort” the sentence. |
 
 Corrections: a public incident page has a visible correction when a material assertion is superseded or retracted. Material means existence, victim identity, a measurement shown publicly, an exploited relationship, or an attribution sentence. Fix the record; do not only tweak the database.
 
@@ -55,10 +55,10 @@ If automated collection is added later, it is a separate network segment, a brow
 | Admin access | SSO, phishing-resistant MFA, short analyst sessions |
 | Service identities | Distinct per component in doc 02. No shared god key. |
 | Public app | No secret in the browser except a public API rate token if used. |
-| Model host | No inbound from the internet. No outbound except to the harness. Weights and logs on encrypted disks. |
-| Tool SSRF | Enforced in the harness (doc 05). |
-| Prompt injection | Documents are data. Policy, not the model, publishes. Injection fixtures are in the eval gate. |
-| Dependencies | Pinned. The web tier stays patchable without retraining anything. |
+| Documents | Documents are untrusted data. Parsers extract declared fields and do not follow instructions in the page. |
+| Review | Reviewers cannot set verified by bypassing policy. |
+| Citation lint | Citation lint rejects quotes that are not substrings. |
+| Dependencies | Pinned. The web tier stays patchable on its own release train. |
 | Artifact bucket | Private, immutable retention, encryption at rest, access logs. |
 | Backups | Ledger and decision log backed up. Test restore. Backups inherit the same access control, including sensitive tombstones. |
 | Vulnerability disclosure | A security contact on the about page before public launch. |
@@ -78,7 +78,7 @@ The ironic failure mode is a public CTI site leaking its own analyst notes or it
 
 | Role | Can |
 |---|---|
-| `viewer_analyst` | Read analyst projections and traces |
+| `viewer_analyst` | Read analyst projections, coding bundles, and review decisions |
 | `reviewer` | Submit review commands |
 | `publisher` | Same as reviewer in v1. Split later if a second set of eyes is required for first-time victim naming. Spec recommendation: require `publisher` distinct from `reviewer` for `Q-new-victim` before public launch, even if the team is one person wearing both hats on different days. The audit log should show two identities for a brand-new public victim. |
 | `source_admin` | Deploy connector config via the normal release process, not via a live admin textbox |
@@ -89,12 +89,12 @@ The ironic failure mode is a public CTI site leaking its own analyst notes or it
 | Data | Retention |
 |---|---|
 | Public assertions and public artifacts we have rights to keep | Indefinite. This is the historical record. |
-| Proposal traces | 18 months, then delete message bodies, keep hashes, model revision, and lint outcome so eval stats remain interpretable |
-| Dropped sensitive tombstones | Hashes and reasons 18 months |
+| Coding bundles and review decisions | Kept with the ledger. They are the author record. |
+| Dropped sensitive tombstones | Hashes and reasons, 18 months |
 | Analyst accounts and audit | Audit indefinite |
 | Raw licensed enrichment | Per contract, default 90 days |
 
-Deletion of traces does not delete accepted assertions or their quotes.
+Coding bundles and review decisions are not expired ahead of the assertions they authored. Dropping a sensitive body does not delete the tombstone before 18 months.
 
 ## 9. Observability
 
@@ -102,7 +102,6 @@ Dashboards for operators, separate from the product dashboard:
 
 - Connector health (doc 10)
 - Workflow backlog and dead letters
-- Model latency, token throughput, GPU memory
 - Lint failures by rule
 - Policy decisions by reason code
 - Projector lag
@@ -117,8 +116,8 @@ Do not page someone because a source site is down for an hour. That is a ticket.
 ## 10. Environments and data handling
 
 - Production artifacts do not get copied to laptops.
-- Staging uses fixtures and the gold set. A sanitized prod sample is allowed only through a reviewed export that runs the same PII droppers.
-- The gold set is checked into a private repo if it contains real public articles we have rights to store, not into a public GitHub mirror with leak-site dumps.
+- Staging uses fixtures and sanitized samples. A sanitized production sample is allowed only through a reviewed export that runs the same PII droppers.
+- Fixtures checked into the repository are sanitized. Leak-site dumps are not committed.
 
 ## 11. Legal posture (product, not advice)
 

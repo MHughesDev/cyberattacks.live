@@ -4,7 +4,7 @@
 
 Individual reports miss shared infrastructure, shared tooling, and repeated weaknesses. The platform may propose those links. It must show **what is shared, which evidence supports the share, and what the share does not prove**.
 
-Correlation is a different workflow from lead investigation. It runs **after** assertions exist. It never writes inside an extractor prompt. That separation is what keeps two leads from “confirming” each other by gossip.
+Correlation is a different workflow from lead investigation. It runs **after** assertions exist. It does not write or revise those assertions. That separation is what keeps two leads from “confirming” each other by gossip.
 
 ## 2. Objects
 
@@ -15,7 +15,7 @@ id
 type                  -- see catalog below
 status                -- proposed, supported, rejected, inconclusive
 specificity           -- low, moderate, high
-created_by            -- rule, human
+created_by            -- rule, human only
 policy_version
 does_not_imply_attribution   -- constant true unless type is actor.link promotion
 valid_from
@@ -58,7 +58,7 @@ Public v1 shows **no** correlation hypotheses. The data model and the analyst UI
 
 Rules that create `shared_observable` must consult a **stop list**: public DNS resolvers, CDN ranges we maintain, empty hashes, hashes of known-benign or wildly common libraries, sinkhole anycast, file names like `update.exe`. The stop list is versioned data.
 
-Specificity is a rule output, not a model vibe:
+Specificity is a rule output:
 
 - High: observable is globally rare in our corpus and not on the stop list, roles are compatible (both `c2`, or hash both `payload`)
 - Moderate: rare domain but short observation window overlap unclear
@@ -87,12 +87,14 @@ A hypothesis card:
 
 ## 6. Attribution links, restated as policy
 
+A reviewer or a parser may record `claimed_by_actor` or `claimed_by_source` only when the document text says it. `confirmed` and `assessed_by_platform` remain human-only. Policy rejects `confirmed` from a leak site.
+
 | Strength | Who may create it | Public wording |
 |---|---|---|
-| `claimed_by_actor` | Extractor if the leak site text says it, modality allegation | “The group’s site claimed responsibility. Unverified.” |
-| `claimed_by_source` | Extractor if a document attributes, modality stated or allegation matching the source | “{Source} attributed the incident to {name}. This is the source’s claim.” |
+| `claimed_by_actor` | Reviewer or parser, only when the document text says the group claimed responsibility. Modality `allegation`. | “The group’s site claimed responsibility. Unverified.” |
+| `claimed_by_source` | Reviewer or parser, only when the document text attributes the incident. Modality `stated` or `allegation` matching the source. | “{Source} attributed the incident to {name}. This is the source’s claim.” |
 | `assessed_by_platform` | Human only, v1, and analyst-only | Not shown publicly in v1 |
-| `confirmed` | Human only, and only with a primary source that is specifically in the business of that confirmation (government indictment, victim statement naming the actor, vendor IR report with that scope) | “{Source} identified {name}.” |
+| `confirmed` | Human only, and only with a primary source that is specifically in the business of that confirmation (government indictment, victim statement naming the actor, vendor IR report with that scope). Not a leak site. | “{Source} identified {name}.” |
 
 Conflicting attributions stay side by side with `disputed`. We do not average them.
 
@@ -122,7 +124,7 @@ A nightly rule runner:
 
 Pairwise explosion is bounded: only observables that hit between 2 and 20 incidents are candidates. Above 20, the observable is a candidate for the stop list (it is common) and is not auto-paired. An analyst can still pin it.
 
-No unsupervised “embedding cluster of incidents” in v1. It will group “healthcare ransomware” into a fake campaign. If we experiment, the output is a private notebook, not a ledger write.
+No unsupervised embedding clusters of incidents in v1. It will group “healthcare ransomware” into a fake campaign. If we experiment, the output is a private notebook, not a ledger write.
 
 ## 9. User-facing explanation, when policy eventually allows it
 

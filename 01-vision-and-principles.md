@@ -14,7 +14,7 @@ Analysts, journalists, insurers, and operators need a system that keeps those di
 
 ## 2. Product statement
 
-CyberAttacks.live is a continuously updated intelligence platform that collects leads about cyber incidents, investigates them, and publishes a searchable, source-linked record of **what was reported, what was verified, and what the platform infers**.
+CyberAttacks.live is a continuously updated intelligence platform that collects leads about cyber incidents, codes claims only as quotes from stored documents, and publishes a searchable, source-linked record of **what was reported, what was verified, and what the platform infers**.
 
 The distinctive feature is an **evidence-based connection layer**: incidents, software deployments, vulnerabilities, infrastructure, and actors are linked only through typed evidence, with the residual uncertainty stated in the product.
 
@@ -51,17 +51,17 @@ Monetization is not a phase-1 concern. Likely later products, only after the dat
 |---|---|---|
 | Reported | A source asserted it | “Reported by …” |
 | Verified | Policy-grade primary confirmation of **this** fact | “Confirmed by victim notice” |
-| Inferred | Our correlation engine or model produced it | “Platform inference” |
+| Inferred | Our correlation produced it | “Platform inference” |
 
-A model confidence score does not move a claim from reported to verified.
+A model confidence score does not move a claim from reported to verified. There is no model confidence score in this system. Only deterministic policy assigns reported, corroborated, or verified.
 
 ### P2. Assertions are the atoms
 
-Incidents, dashboards, and actor pages are **projections** of assertions. Correcting a number supersedes an assertion; it does not destroy history. Any public sentence on the site must be traceable to assertion IDs.
+Incidents, dashboards, and actor pages are **projections** of assertions. Correcting a number supersedes an assertion; it does not destroy history. Public factual sentences are templates traceable to assertion IDs. Evidence quotes are exact substrings of a stored artifact.
 
 ### P3. Investigate leads, not “the news”
 
-The ingress object is a lead. One lead, one investigation, one frozen dossier. Investigations cannot read each other’s drafts. That prevents circular corroboration (“the other agent also thought it was BlackSuit, so we both are more confident”).
+The ingress object is a lead. One lead, one coding pass, one frozen dossier. Coding of one lead does not read another lead’s draft notes. That prevents circular corroboration (“the other reviewer also thought it was BlackSuit, so both are more confident”).
 
 ### P4. Independence is a property of evidence
 
@@ -69,7 +69,7 @@ Forty articles derived from one BleepingComputer post are one independence group
 
 ### P5. Unknown is a value
 
-Missing version, missing sector, missing headcount stay unknown. They are not imputed by the model for display. Every aggregate that depends on a sparsely populated field shows **coverage**: “version known in 31% of incidents in this slice.”
+Missing version, missing sector, missing headcount stay unknown. They are not imputed for display. Every aggregate that depends on a sparsely populated field shows **coverage**: “version known in 31% of incidents in this slice.”
 
 ### P6. Four-way system relationship
 
@@ -97,11 +97,11 @@ Default dashboard time axis is **disclosure**. Occurrence is a toggle, never a s
 
 ### P8. Attacker statements are allegations
 
-A leak-site post can create a lead. It can support an assertion of modality `allegation`. It cannot, alone, verify event existence, scope, or attribution.
+A leak-site post can create a lead. It can support an assertion of modality `allegation`. It cannot, alone, verify event existence, scope, or attribution. v1 does not publicly show leak-site-only victims.
 
-### P9. The model extracts. It does not remember.
+### P9. The platform does not use a model to remember or to extract
 
-The local model may only assert a world fact that appears in the dossier, with a character span, or it must tag the item `ungrounded`. Ungrounded factual claims are quarantined. Parametric memory may suggest **where to look next**, never what to publish.
+A fact enters only as a quote from a stored document, coded by a parser or a reviewer. Parametric memory is not a component.
 
 ### P10. Attribution is a link with a strength, or it is absent
 
@@ -120,7 +120,7 @@ Merging two incidents, aliasing two organizations, or superseding a measurement 
 
 ### P12. Do no casual harm
 
-Naming a private organization as compromised can cause real damage. Public copy uses the weakest verb the evidence supports. Individuals are not named unless they are a public official speaking in role or a publicly charged defendant, and even then the default is role not person. Stolen data samples are not stored. See [11-trust-safety-and-operations.md](11-trust-safety-and-operations.md).
+Naming a private organization as compromised can cause real damage. Public copy uses the weakest verb the evidence supports. Individuals are not named unless they are a public official speaking in role or a publicly charged defendant, and even then the default is role not person. No named private persons on public pages. Stolen data samples are not stored. No malware bodies. No public risk score. See [11-trust-safety-and-operations.md](11-trust-safety-and-operations.md).
 
 ### P13. Definitions are versioned
 
@@ -132,7 +132,7 @@ A visitor searches a product name and sees incidents split by exploited vs merel
 
 A visitor opens an incident and sees a timeline of claims, each with a quote and a URL, a banner if the actor is only alleged, and impact figures shown as bounds when the sources used bounds.
 
-An analyst opens the same incident and additionally sees rejected leads, contradicted assertions, the model’s uncertainties, and correlation hypotheses that are **not** on the public page.
+An analyst opens the same incident and additionally sees rejected leads, contradicted assertions, and the reviewer’s recorded unknowns — not the model’s uncertainties — and correlation hypotheses that are **not** on the public page.
 
 A later primary document changes the headcount. The public page shows the new figure, the old figure, and the date of revision. The trend chart does not silently jump without a revision marker.
 
@@ -145,10 +145,10 @@ These are product tests, not vanity traffic targets.
 | Every public factual sentence maps to assertion IDs | 100% |
 | Public assertions without a stored evidence span | 0 |
 | Syndication counted as a second independent source | 0 cases on audit set |
-| Ungrounded model numbers reaching the public projection | 0 |
+| Ungrounded numbers | 0. There is no model path. |
 | Incident merges reversible | 100% |
 | Dashboard totals of people-affected that add “at least” into a point estimate | 0 |
-| Gold-set extraction: cited-span precision | ≥ 0.95 before any auto-publish |
-| Gold-set: uncited factual claim rate | 0 before any auto-publish |
+
+Gold-set extraction metrics are not a launch gate. There is no extraction model to score.
 
 Traffic, alert subscriptions, and revenue are trailing indicators. They are not the acceptance test for the data.

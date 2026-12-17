@@ -30,7 +30,7 @@ Overview dashboard (doc 08). First screen is status mix and disclosure trend, no
 
 Results are typed: Incident, Organization, Product, Weakness, Technique. Exact CVE and hash queries hit OpenSearch keyword fields and are hydrated from Postgres.
 
-Search snippets quote public evidence spans, not the model summary, when highlighting why a hit matched.
+Search snippets quote public evidence spans, not a model summary.
 
 ### 2.3 Incident page
 
@@ -43,8 +43,9 @@ Blocks in order:
 5. Configuration known / unknown.
 6. Impact measurements and their history.
 7. Sources: independence groups collapsed. “Reported by 14 outlets relying on one notice” renders as one primary and a count of reprints, expandable.
-8. Generated overview, if present, behind the sourced facts, with the lint guarantee.
-9. Corrections and disputes.
+8. Corrections and disputes.
+
+There is no generated overview. Unknowns are nulls and reviewer notes.
 
 Actor block appears only when an attribution link is public, and the wording follows doc 07.
 
@@ -70,9 +71,10 @@ Queue-first. The landing page is not another dashboard; it is the oldest item in
 Investigation inspector:
 
 - Left: source text with the proposed spans highlighted
-- Right: structured proposal
-- Bottom: trace metadata (model revision, prompt version, tools called)
+- Right: structured proposal (parser or human)
 - Actions from doc 04
+
+The inspector does not show a model revision, a prompt version, or tools called.
 
 Hypothesis inspector: doc 07.
 

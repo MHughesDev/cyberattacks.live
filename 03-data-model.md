@@ -38,8 +38,8 @@ erDiagram
     SOURCE ||--o{ ARTIFACT : emits
     ARTIFACT ||--o{ DOCUMENT : parsed_as
     ARTIFACT ||--o{ LEAD : opens
-    LEAD ||--o{ INVESTIGATION : investigated_by
-    INVESTIGATION ||--|| PROPOSAL_BUNDLE : produces
+    LEAD ||--o{ CODING : coded_by
+    CODING ||--|| PROPOSAL_BUNDLE : produces
     PROPOSAL_BUNDLE ||--o{ ASSERTION : may_become
     ASSERTION ||--o{ EVIDENCE_SPAN : cites
     EVIDENCE_SPAN }o--|| DOCUMENT : quotes
@@ -56,7 +56,7 @@ erDiagram
 
 ## 4. Reference registries
 
-Registries are versioned documents loaded from git. They are small, reviewed, and not model-extensible at runtime. If the model needs a new predicate, the proposal stores it as `predicate = extension.unregistered` plus a suggested name, and review either maps it or files a registry change. The model cannot invent a metric and have it summed.
+Registries are versioned documents loaded from git. They are small, reviewed, and not model-extensible at runtime. If a coder needs a new predicate, the proposal uses `predicate = extension.unregistered` plus a suggested name. A human files a registry change. A coder cannot invent a metric and have it summed.
 
 ### 4.1 Source classes
 
@@ -213,9 +213,7 @@ language        text
 created_at      timestamptz
 ```
 
-`ledger.document_chunk` for retrieval: `document_id`, `ordinal`, `start_char`, `end_char`, `text`, `embedding vector`.
-
-Embeddings are an implementation detail of the harness. They are never evidence.
+`ledger.document_chunk` for the console: `document_id`, `ordinal`, `start_char`, `end_char`, `text`.
 
 ### 5.4 `ledger.lead`
 
@@ -235,23 +233,22 @@ notes                 text null
 
 `fingerprint` is a **candidate** key: normalized URL, or hash of canonical title + day + source. Collision sends the new lead to duplicate review, not to silent drop, unless the content hash matches exactly.
 
-### 5.5 `ledger.investigation`
+`reinvest` means a re-code of the same lead, not an AI reinvestigation. See [05-coding-and-citation.md](05-coding-and-citation.md).
+
+### 5.5 `ledger.coding`
+
+A coding attempt on a lead. See [05-coding-and-citation.md](05-coding-and-citation.md).
 
 ```text
 id                 ulid pk
 lead_id            ulid fk
 attempt            int
 workflow_id        text
-model_id           text          -- e.g. qwen2.5-32b-instruct
-model_revision     text          -- weight hash or image digest
-prompt_version     text          -- git sha of the prompt package
+coder_kind         text          -- parser | human
+coder_id           text          -- parser:{name}:{version} or user id
 schema_version     text
-temperature        numeric       -- required 0 in v1
-dossier_hash       text          -- hash of ordered input chunk ids
+input_hash         text
 status             text          -- running, proposal_ready, failed, cancelled
-tool_call_count    int
-token_input        int
-token_output       int
 started_at         timestamptz
 finished_at        timestamptz null
 error              text null
@@ -263,14 +260,14 @@ Unique `(lead_id, attempt)`.
 
 ```text
 id                 ulid pk
-investigation_id   ulid fk unique
+coding_id          ulid fk unique
 schema_version     text
-body               jsonb         -- validated
+body               jsonb         -- parser or human JSON; validated
 body_hash          text
 created_at         timestamptz
 ```
 
-`body` contains proposed entities, assertions, measurements, uncertainties, and suggested follow-up lookups. It is immutable. The applier never “fixes” it in place; a human or a replay writes a decision that cites it.
+`body` is parser or human JSON: proposed entities, assertions, measurements, uncertainties, and suggested follow-up lookups. It is immutable. The applier never edits it in place; a human or a replay writes a decision that cites it.
 
 ### 5.7 `ledger.entity`
 
@@ -309,9 +306,8 @@ predicate            text
 subject_entity_id    ulid null
 polarity             text          -- affirms, denies
 epistemic_status     text
-origin_kind          text          -- source_extraction, human, rule, correlation, model_ungrounded
+origin_kind          text          -- human, rule, correlation
 modality             text          -- stated, allegation, inference
-confidence           numeric(3,2) null
 valid_from           timestamptz null
 valid_to             timestamptz null
 time_precision       text
@@ -324,7 +320,7 @@ object               jsonb
 track                text          -- existence, technical, impact, attribution
 ```
 
-`confidence` is optional and must not be displayed as a single incident “truth percent.” It is for ranking review queues after calibration exists. Until the eval program calibrates it, the UI hides the number and shows status enums only.
+There is no confidence column and no hidden score.
 
 `object` is schema-validated per predicate. Examples:
 
@@ -368,7 +364,7 @@ independence_group_id ulid
 
 The quote is a copy of the slice at insert time so later parser changes do not break the citation. `start_char` still points at the document version used.
 
-Every assertion with `origin_kind = source_extraction` must have at least one evidence span. The database enforces this with a deferred constraint triggered by the applier (proposals may be checked in application code before insert).
+Every human or rule factual assertion must have at least one evidence span. The database enforces this with a deferred constraint triggered by the applier (proposals may be checked in application code before insert). Correlation assertions cite the assertions they were derived from (the correlation evidence pattern); they are inferences and are not public in v1.
 
 ### 5.11 `ledger.independence_group`
 
@@ -430,13 +426,13 @@ victim_org_id
 victim_name
 hq_geo_id
 primary_sector_id
-summary                -- template-rendered from assertions, not free model prose
+summary                -- template-rendered from assertions
 last_material_at
 policy_version
 built_at
 ```
 
-`summary` is generated by a **template** over accepted assertions (“{org} disclosed an incident on {date}. Operations were {status}.”). A model narrative, if shown at all, is stored separately, labeled “generated overview,” and cannot introduce nouns that are not in the accepted assertion set. A lint check enforces that.
+`summary` is generated by a **template** over accepted assertions (“{org} disclosed an incident on {date}. Operations were {status}.”). Unknowns on a page come from null fields plus optional human coding notes ([05-coding-and-citation.md](05-coding-and-citation.md)), not model uncertainties.
 
 ### 6.2 `proj_public.incident_lineage`
 
@@ -568,7 +564,7 @@ Sector taxonomy:
 
 - NAICS code when known
 - A fixed critical-infrastructure set aligned to CISA sectors for the CI dashboard
-- `unknown` rather than a guessed NAICS from the model
+- `unknown` rather than a guessed NAICS
 
 Geography is a dimension table (country, and admin1 for countries we support, starting with US states). Every geo assertion has `geo_role`. The map widget defaults to `affected_population` if present, else `headquarters`, and the caption says which.
 
@@ -595,7 +591,7 @@ Database permissions: no `UPDATE` or `DELETE` for the application role on `asser
 | Role | Can read |
 |---|---|
 | `public_api` | `proj_public.*` |
-| `analyst_api` | `proj_public.*`, `proj_analyst.*`, `ledger.proposal_bundle`, `ledger.investigation` |
+| `analyst_api` | `proj_public.*`, `proj_analyst.*`, `ledger.proposal_bundle`, `ledger.coding` |
 | `applier` | insert ledger facts |
 | `projector` | read ledger, write proj_* |
 | `ingest` | insert artifacts and leads |
@@ -608,7 +604,7 @@ The analyst UI never receives the `applier` connection string.
 - GIN on `object` jsonb for predicate-specific generated columns (`incident_id`, `product_id`) extracted into real columns by the applier for the hot predicates. Do not rely on jsonb scans for dashboard filters.
 - Measurement by `(metric_code, incident_id)`
 - Observable unique normalized value
-- Document chunk ivfflat or hnsw on embedding, partitioned by investigation if size requires. Chunks can be dropped after the investigation is accepted; the quotes live in `evidence_span`. Recommendation: keep chunks for open investigations and 90 days after, then drop embeddings, keep text.
+- Document chunk by `(document_id, ordinal)`. No embedding column and no pgvector index. Chunk text is kept for the console. Quotes live in `evidence_span`.
 
 ## 15. What is deliberately not a column on incident
 
@@ -620,7 +616,7 @@ The analyst UI never receives the `applier` connection string.
 | `country` | Ambiguous geo role |
 | `software` | Deployment grain is the real model |
 | `confidence_percent` | Invites false precision |
-| `summary` authored once by an LLM into the ledger | Becomes an untraceable fact |
+| `summary` authored once into the ledger | Becomes an untraceable fact |
 
 ## 16. Identifier stability guarantee
 

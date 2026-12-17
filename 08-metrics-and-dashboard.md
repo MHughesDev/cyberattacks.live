@@ -4,7 +4,7 @@
 
 A number on the dashboard is a query with a version, a filter, a time axis, and a coverage statement. If those cannot be rendered in a footer, the number does not ship.
 
-Metrics are computed from projections, which are computed from assertions. They are not typed into a spreadsheet and they are not taken from model prose.
+Metrics are computed from projections, which are computed from assertions. They are not typed into a spreadsheet and not invented to fill a null.
 
 ## 2. Two families
 
@@ -180,13 +180,14 @@ Public “About these numbers” page, always one click from a chart:
 Analyst quality board:
 
 - Leads by state and age
-- Auto vs human accept counts
+- Parser version failures
 - Lint failure reasons
-- Gold-set latest scores and pinned model revision
+- Human accept/edit/reject counts
 - Contradiction queue age
-- Percent of public incidents with: primary source, version known, exploited weakness known, measurement present
+- Coverage percents: percent of public incidents with primary source, version known, exploited weakness known, measurement present
 - Independence-group overrides by humans (watch for systematic mistakes)
-- Projector lag and search drift
+- Projector lag
+- Search drift
 
 ## 8. Definitions the UI must show in plain text
 
